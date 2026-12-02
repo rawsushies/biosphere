@@ -40,10 +40,14 @@ export function OverviewPanel() {
   if (!last || !stats) return <div className="empty">Waiting for the first census…</div>;
   const extant = stats.species.filter((s) => s.extinctTick < 0);
   const extinct = stats.species.filter((s) => s.extinctTick >= 0).length;
+  // Mean age at death over the last simulated year: Σ(mean × deaths) / Σ deaths.
   const lastAge = (k: number) => {
-    // Most recent sample with deaths for this kind.
-    for (let i = h.length - 1; i >= 0; i--) if (Number.isFinite(h[i].kinds[k].meanAgeAtDeath)) return formatDuration(h[i].kinds[k].meanAgeAtDeath);
-    return '—';
+    let sum = 0, n = 0;
+    for (let i = h.length - 1; i >= 0 && h[i].tick > last.tick - TICKS_PER_YEAR; i--) {
+      const ks = h[i].kinds[k];
+      if (ks.deaths > 0 && Number.isFinite(ks.meanAgeAtDeath)) { sum += ks.meanAgeAtDeath * ks.deaths; n += ks.deaths; }
+    }
+    return n ? formatDuration(sum / n) : '—';
   };
 
   return (
@@ -52,7 +56,7 @@ export function OverviewPanel() {
         <Tile label="Extant species" value={String(extant.length)} sub={`${extinct} extinct · H′ ${shannon(stats.species).toFixed(2)}`} help="Shannon index H′ over exact species populations" />
         <Tile label="Births (total)" value={fmt(stats.totals.births.reduce((a, b) => a + b, 0), 0)} sub={`deaths ${fmt(stats.totals.deaths.reduce((a, b) => a + b, 0), 0)}`} help="Cumulative counters since world creation (includes producers)" />
         <Tile label="Predator : prey" value={Number.isFinite(last.predatorPreyRatio) ? last.predatorPreyRatio.toFixed(3) : '—'} sub="predators per herbivore" />
-        <Tile label="Lifespan at death" value={lastAge(1)} sub={`herbivores · predators ${lastAge(2)}`} help="Mean age of individuals that died in the latest sampling interval with deaths" />
+        <Tile label="Lifespan at death" value={lastAge(1)} sub={`herbivores · predators ${lastAge(2)}`} help="Mean age at death of individuals that died during the last simulated year" />
         <Tile label="Genetic variation" value={last.kinds[1].diversity.toFixed(3)} sub={`herb · pred ${last.kinds[2].diversity.toFixed(3)} · prod ${last.kinds[0].diversity.toFixed(3)}`} help="Mean per-gene standard deviation of the 11 trait genes (0 = clonal)" />
         <Tile label="Total energy" value={fmt(stats.totalEnergy, 0)} sub={`E in organisms + detritus`} help="Σ stored energy + body structure + soil detritus" />
       </div>

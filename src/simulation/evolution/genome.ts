@@ -197,6 +197,10 @@ export function express(g: Float32Array, kind: Kind): Phenotype {
 
 /** Trait value in phenotype units, for statistics (same order as TRAIT_KEYS). */
 export function traitVector(ph: Phenotype, g: Float32Array): number[] {
+  if (ph.maxSpeed === 0 && ph.vision === 0) {
+    // Producer expression: speed → seed dispersal (cells), camouflage → defence.
+    return [ph.size, ph.dispersal, NaN, ph.metabolicEfficiency, ph.thermalOptimum, ph.thermalTolerance, g[G.reproduction], ph.lifespan / TICKS_PER_YEAR, ph.defense, NaN, ph.maxEnergy];
+  }
   return [
     ph.size,
     ph.maxSpeed,
@@ -213,3 +217,18 @@ export function traitVector(ph: Phenotype, g: Float32Array): number[] {
 }
 
 export const TRAIT_UNITS = ['', 'u/tick', 'u', '', '°C', '±°C', '', 'yr', '', '', 'E'];
+
+/** Display label of trait i for a kind (producers express some genes differently). */
+export function traitLabel(kind: Kind, i: number): string {
+  if (kind === Kind.Plant) {
+    if (i === 1) return 'Seed dispersal';
+    if (i === 8) return 'Chemical defence';
+    if (i === 10) return 'Max biomass';
+  }
+  return GENES[i].label;
+}
+
+export function traitUnit(kind: Kind, i: number): string {
+  if (kind === Kind.Plant && i === 1) return 'cells';
+  return TRAIT_UNITS[i];
+}

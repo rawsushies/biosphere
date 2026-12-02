@@ -116,10 +116,8 @@ function carveRivers(elev: Float32Array, n: number, seaLevel: number, rng: Rng):
         if (e < bestE) { bestE = e; best = j; }
       }
       if (best < 0) break;
-      if (elev[best] > elev[i] + 0.01) {
-        // Basin: carve slightly (erosion) and continue so channels reach the sea.
-        elev[best] = elev[i] - 0.0005;
-      }
+      if (elev[best] > elev[i] + 0.025) break; // closed basin: the river ends in a marsh
+      if (elev[best] > elev[i]) elev[best] = elev[i] - 0.0005; // gentle erosion over low sills
       i = best;
     }
   }

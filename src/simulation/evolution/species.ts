@@ -76,7 +76,7 @@ export function twoMeans(members: Organism[]): {
  *   diverging clusters become reproductively isolated as they separate.
  */
 export const MIN_SPLIT = 6;
-export const SEPARATION_RATIO = 1.15;
+export const SEPARATION_RATIO = 1.2;
 export class SpeciesRegistry {
   readonly records = new Map<number, SpeciesRecord>();
   nextId = 1;

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useApp, useSim } from '../components/AppContext';
 import { KIND_NAMES } from '../simulation/core/constants';
-import { express, normalizeGenome, TRAIT_KEYS, GENES, traitVector, TRAIT_UNITS } from '../simulation/evolution/genome';
+import { express, normalizeGenome, TRAIT_KEYS, traitVector, traitLabel, traitUnit } from '../simulation/evolution/genome';
 import { speciesColorCss } from '../renderer/palette';
 import { formatDuration, formatSimTime } from '../shared/time';
 import type { SpeciesSummary } from '../workers/protocol';
@@ -84,7 +84,7 @@ function SpeciesProfile({ s, all, onBack }: { s: SpeciesSummary; all: SpeciesSum
       <table className="trait-table">
         <tbody>
           {TRAIT_KEYS.map((k, i) => (
-            <tr key={k}><td>{GENES[i].label}</td><td className="num">{traits[i].toFixed(i === 1 ? 3 : 2)} {TRAIT_UNITS[i]}</td><td><div className="gene-bar"><i style={{ width: `${g[i] * 100}%` }} /></div></td></tr>
+            <tr key={k}><td>{traitLabel(s.kind, i)}</td><td className="num">{Number.isFinite(traits[i]) ? `${traits[i].toFixed(i === 1 && s.kind !== 0 ? 3 : 2)} ${traitUnit(s.kind, i)}` : 'not expressed'}</td><td><div className="gene-bar"><i style={{ width: `${g[i] * 100}%` }} /></div></td></tr>
           ))}
         </tbody>
       </table>

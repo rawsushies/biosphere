@@ -3,6 +3,8 @@ import {
   MeshStandardMaterial, Quaternion, SphereGeometry, Vector3, type BufferGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+const flat = (g: BufferGeometry): BufferGeometry => (g.index ? g.toNonIndexed() : g);
 import { O, ORG_STRIDE } from '../workers/protocol';
 import { organismColor } from './palette';
 import type { TerrainView } from './terrain';
@@ -13,7 +15,7 @@ function plantGeometry(): BufferGeometry {
   const crown = new IcosahedronGeometry(0.42, 0);
   crown.scale(1, 1.25, 1);
   crown.translate(0, 0.78, 0);
-  const g = mergeGeometries([trunk.toNonIndexed(), crown.toNonIndexed()]);
+  const g = mergeGeometries([flat(trunk), flat(crown)]);
   return g!;
 }
 
@@ -27,9 +29,9 @@ function herbivoreGeometry(): BufferGeometry {
   for (const [lx, lz] of [[-0.15, -0.22], [0.15, -0.22], [-0.15, 0.22], [0.15, 0.22]]) {
     const l = new CylinderGeometry(0.04, 0.035, 0.22, 4);
     l.translate(lx, 0.1, lz);
-    legs.push(l.toNonIndexed());
+    legs.push(flat(l));
   }
-  return mergeGeometries([body.toNonIndexed(), head.toNonIndexed(), ...legs])!;
+  return mergeGeometries([flat(body), flat(head), ...legs])!;
 }
 
 function predatorGeometry(): BufferGeometry {
@@ -43,7 +45,7 @@ function predatorGeometry(): BufferGeometry {
   for (const ex of [-0.08, 0.08]) {
     const e = new ConeGeometry(0.05, 0.13, 4);
     e.translate(ex, 0.58, 0.45);
-    ears.push(e.toNonIndexed());
+    ears.push(flat(e));
   }
   const tail = new CylinderGeometry(0.03, 0.05, 0.4, 4);
   tail.rotateX(-Math.PI / 3);
@@ -52,9 +54,9 @@ function predatorGeometry(): BufferGeometry {
   for (const [lx, lz] of [[-0.13, -0.26], [0.13, -0.26], [-0.13, 0.26], [0.13, 0.26]]) {
     const l = new CylinderGeometry(0.04, 0.03, 0.24, 4);
     l.translate(lx, 0.11, lz);
-    legs.push(l.toNonIndexed());
+    legs.push(flat(l));
   }
-  return mergeGeometries([body.toNonIndexed(), head.toNonIndexed(), ...ears, tail.toNonIndexed(), ...legs])!;
+  return mergeGeometries([flat(body), flat(head), ...ears, flat(tail), ...legs])!;
 }
 
 interface Smoothed { x: number; z: number; h: number; seen: number }
@@ -147,13 +149,18 @@ export class OrganismView {
         const speed = d[b + O.speed];
         this.e.set(0, -s.h + Math.PI / 2, 0);
         this.q.setFromEuler(this.e);
-        const sc = size * 1.15;
+        const sc = size * 1.5;
         this.s.set(sc * (1 - 0.15 * speed), sc * (1 - 0.15 * speed), sc * (0.9 + 0.45 * speed));
       } else {
         this.e.set(0, (id * 2.399) % (Math.PI * 2), 0);
         this.q.setFromEuler(this.e);
         const sc = Math.max(0.12, size) * 1.2;
         this.s.set(sc, sc * (0.8 + 0.4 * d[b + O.pattern]), sc);
+      }
+      if (kind === 0) {
+        // Display-only jitter so one-producer-per-cell does not read as a grid.
+        x += (((id * 0.6180339) % 1) - 0.5) * 0.7;
+        z += (((id * 0.7548776) % 1) - 0.5) * 0.7;
       }
       this.p.set(x, terrain.heightAt(x, z) - 0.02, z);
       this.m.compose(this.p, this.q, this.s);

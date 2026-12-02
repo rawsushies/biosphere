@@ -61,8 +61,8 @@ export const P = {
   decisionInterval: 3,
 
   // --- Speciation ----------------------------------------------------------
-  speciationThreshold: 0.11, // min centroid distance for a split
-  mateCompatibility: 0.15, // max individual distance for fertile mating
+  speciationThreshold: 0.06, // min centroid distance for a split
+  mateCompatibility: 0.12, // max individual distance for fertile mating
 
   // --- Mutation ------------------------------------------------------------
   mutationProbability: 0.09, // per gene per birth at lab multiplier 1

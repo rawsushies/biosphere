@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useSim } from '../components/AppContext';
 import { LineChart } from '../components/LineChart';
 import { singleSeries } from '../analytics/series';
-import { GENES, TRAIT_KEYS, TRAIT_UNITS } from '../simulation/evolution/genome';
+import { TRAIT_KEYS, traitLabel, traitUnit } from '../simulation/evolution/genome';
 import { KIND_NAMES } from '../simulation/core/constants';
 import { KIND_COLORS } from '../shared/colors';
 
@@ -12,7 +12,7 @@ export function GeneticsPanel() {
   const [kind, setKind] = useState(1);
   const h = sim.history;
   const series = useMemo(
-    () => TRAIT_KEYS.map((k, i) => singleSeries(h, k, GENES[i].label, KIND_COLORS[kind], (s) => s.kinds[kind].traitMeans[i])),
+    () => TRAIT_KEYS.map((k, i) => [singleSeries(h, k, traitLabel(kind, i), KIND_COLORS[kind], (s) => s.kinds[kind].traitMeans[i])]),
     [h, kind],
   );
   const diversity = useMemo(
@@ -29,8 +29,8 @@ export function GeneticsPanel() {
       </div>
       <p className="footnote">Population means of expressed traits over simulation time. Directional drift in a trait under constant conditions is evidence of selection or drift; compare against interventions in the Events tab.{kind === 0 ? ' Producers express speed as seed dispersal and camouflage as chemical defence; vision and aggression are unexpressed.' : ''}</p>
       <div className="multiples">
-        {series.map((s, i) => (
-          <LineChart key={s.id} title={s.label} yLabel={TRAIT_UNITS[i] || undefined} series={[s]} height={84} formatY={(v) => (Math.abs(v) < 1 ? v.toFixed(2) : v.toFixed(1))} />
+        {series.map((s, i) => (kind === 0 && (i === 2 || i === 9)) ? null : (
+          <LineChart key={s[0].id} title={s[0].label} yLabel={traitUnit(kind, i) || undefined} series={s} height={84} formatY={(v) => (Math.abs(v) < 1 ? v.toFixed(2) : v.toFixed(1))} />
         ))}
       </div>
     </div>

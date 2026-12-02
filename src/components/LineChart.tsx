@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import type { Series } from '../analytics/series';
 import { fmt } from '../shared/time';
 
@@ -31,7 +31,7 @@ function niceTicks(lo: number, hi: number, n = 4): number[] {
  * Lightweight SVG line chart: single y-axis, 2px lines, recessive grid,
  * crosshair + tooltip on hover, legend for ≥2 series.
  */
-export function LineChart({ series, height = 120, yLabel, xLabel = 'simulation years', yMin, formatY = (v) => fmt(v, Math.abs(v) < 10 ? 2 : 0), title, testId }: Props) {
+function LineChartImpl({ series, height = 120, yLabel, xLabel = 'simulation years', yMin, formatY = (v) => fmt(v, Math.abs(v) < 10 ? 2 : 0), title, testId }: Props) {
   const [hoverX, setHoverX] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const H = height;
@@ -122,3 +122,7 @@ export function LineChart({ series, height = 120, yLabel, xLabel = 'simulation y
     </figure>
   );
 }
+
+/** Re-render only when data or layout change (formatters are treated as stable). */
+export const LineChart = memo(LineChartImpl, (a, b) =>
+  a.series === b.series && a.height === b.height && a.title === b.title && a.yLabel === b.yLabel && a.yMin === b.yMin);

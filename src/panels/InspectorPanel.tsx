@@ -1,6 +1,6 @@
 import { useApp, useSim } from '../components/AppContext';
 import { ACTION_NAMES, DEATH_CAUSE_NAMES } from '../simulation/core/types';
-import { GENES, TRAIT_UNITS } from '../simulation/evolution/genome';
+import { GENES, traitLabel, traitUnit } from '../simulation/evolution/genome';
 import { KIND_NAMES } from '../simulation/core/constants';
 import { BIOME_NAMES } from '../simulation/environment/world';
 import { formatDuration, formatSimTime } from '../shared/time';
@@ -59,12 +59,12 @@ export function InspectorPanel() {
         <div className="genome" data-testid="genome-view">
           {GENES.map((g, i) => (
             <div key={g.key} className={`gene ${g.neutral ? 'neutral' : ''}`} title={`${g.label}: ${d.genome[i].toFixed(3)}${centroid ? ` (species mean ${centroid[i].toFixed(3)})` : ''}`}>
-              <span className="gene-label">{g.label}</span>
+              <span className="gene-label">{i < d.traits.length ? traitLabel(d.kind, i) : g.label}</span>
               <div className="gene-bar">
                 <i style={{ width: `${d.genome[i] * 100}%` }} />
                 {centroid && <em style={{ left: `${centroid[i] * 100}%` }} />}
               </div>
-              <span className="gene-val">{i < d.traits.length ? `${d.traits[i].toFixed(i === 1 ? 3 : 2)}${TRAIT_UNITS[i] ? ' ' + TRAIT_UNITS[i] : ''}` : d.genome[i].toFixed(2)}</span>
+              <span className="gene-val">{i < d.traits.length ? (Number.isFinite(d.traits[i]) ? `${d.traits[i].toFixed(i === 1 && d.kind !== 0 ? 3 : 2)}${traitUnit(d.kind, i) ? ' ' + traitUnit(d.kind, i) : ''}` : '—') : d.genome[i].toFixed(2)}</span>
             </div>
           ))}
         </div>

@@ -63,8 +63,6 @@ const perception: Perception = {
 };
 
 /** Energy cost of one offspring (starting energy + body), before lab multiplier. */
-export const DBG = { attack: 0, hit: 0, huntTicks: 0, huntGiveUp: 0, pSum: 0, decideMate: 0, actMate: 0, mateAbort: 0, reproCall: 0, reproOk: 0, reproFailEarly: 0, reproNoAfford: 0, readyNoMate: 0 };
-
 export function offspringCost(o: Organism): number {
   return o.ph.offspringEnergy + o.ph.structure;
 }
@@ -298,7 +296,6 @@ function decide(sim: Simulation, a: Organism): void {
   // Breeding decisions track perceived resources: predators breed only where
   // prey is plentiful relative to rivals; herbivores need visible forage.
   const resourcesOk = a.kind === Kind.Predator ? pc.preyCount >= pc.rivalCount : pc.foodId >= 0;
-  if (a.kind === Kind.Predator && isReadyToMate(a, sim.lab.reproductionCost)) { if (pc.mateId < 0) DBG.readyNoMate++; else if (!resourcesOk) DBG.reproFailEarly++; else DBG.decideMate += 0; }
   if (pc.mateId >= 0 && resourcesOk) consider(Action.Mate, 0.55 + 0.6 * ph.reproductionDrive * energyFrac);
   if (pc.thermalStress > 0.35) consider(Action.Migrate, pc.thermalStress * 0.85);
   // Rest when sated and safe; efficient metabolisms rest more readily.
@@ -311,7 +308,6 @@ function decide(sim: Simulation, a: Organism): void {
   if (pc.foodId < 0 && hunger > 0.5) consider(Action.Migrate, 0.2 + hunger * 0.35);
 
   a.action = best;
-  if (a.kind === Kind.Predator) { if (best === Action.Mate) DBG.decideMate++; if (isReadyToMate(a, sim.lab.reproductionCost) && pc.mateId < 0) DBG.readyNoMate++; }
   switch (best) {
     case Action.Flee: {
       a.targetId = pc.threatId;
@@ -472,15 +468,13 @@ function act(sim: Simulation, a: Organism): void {
         // Stalk unaware prey at low cost; sprint only for the final rush or a chase.
         const sprint = prey.action === Action.Flee || d < 3;
         moveToward(sim, a, prey.x, prey.z, d < 3 ? 1.35 : sprint ? 1 : 0.55); // pounce
-        DBG.huntTicks++;
-        if (d > a.ph.vision * 1.2) { a.action = Action.Search; DBG.huntGiveUp++; }
+        if (d > a.ph.vision * 1.2) a.action = Action.Search;
       } else attack(sim, a, prey);
       break;
     }
     case Action.Mate: {
       const m = sim.byId.get(a.targetId);
-      if (a.kind === Kind.Predator) DBG.actMate++;
-      if (!m || !m.alive || !isReceptive(a, sim.lab.reproductionCost) || !isReceptive(m, sim.lab.reproductionCost)) { if (a.kind === Kind.Predator) DBG.mateAbort++; a.action = Action.Search; break; }
+      if (!m || !m.alive || !isReceptive(a, sim.lab.reproductionCost) || !isReceptive(m, sim.lab.reproductionCost)) { a.action = Action.Search; break; }
       const d = Math.hypot(m.x - a.x, m.z - a.z);
       // Courtship signal: an unoccupied partner turns to meet the initiator.
       if (d < a.ph.vision * 2 && m.targetId !== a.id && (m.action === Action.Search || m.action === Action.Rest || m.action === Action.Migrate || m.action === Action.Forage || m.action === Action.Idle)) {
@@ -566,9 +560,7 @@ export function attack(sim: Simulation, pred: Organism, prey: Organism): void {
   const burst = Math.min(pred.energy, pred.ph.basalCost * 2);
   pred.energy -= burst;
   sim.ledger.respiration += burst;
-  DBG.attack++; DBG.pSum += pHit;
   if (sim.rng.next() < pHit) {
-    DBG.hit++;
     const carcass = Math.max(0, prey.energy) + prey.ph.structure;
     const assim = P.predatorAssimilation;
     const room = Math.max(0, pred.ph.maxEnergy - pred.energy) / assim;
@@ -602,8 +594,7 @@ export function attack(sim: Simulation, pred: Organism, prey: Organism): void {
  * if parents cannot afford it while keeping `P.reproductionReserve`.
  */
 export function reproduce(sim: Simulation, a: Organism, b: Organism): number {
-  if (a.kind === Kind.Predator) DBG.reproCall++;
-  if (!isReadyToMate(a, sim.lab.reproductionCost) || !isReceptive(b, sim.lab.reproductionCost) || a.kind !== b.kind) { if (a.kind === Kind.Predator) DBG.reproFailEarly++; return 0; }
+  if (!isReadyToMate(a, sim.lab.reproductionCost) || !isReceptive(b, sim.lab.reproductionCost) || a.kind !== b.kind) return 0;
   if (geneticDistance(a.genome, b.genome) > P.mateCompatibility) return 0;
   const costMult = sim.lab.reproductionCost;
   let litter = a.ph.litterSize;
@@ -638,8 +629,7 @@ export function reproduce(sim: Simulation, a: Organism, b: Organism): number {
     children.push(child);
   }
   litter = children.length;
-  if (!litter) { if (a.kind === Kind.Predator) DBG.reproNoAfford++; return 0; }
-  if (a.kind === Kind.Predator) DBG.reproOk++;
+  if (!litter) return 0;
   for (const c of children) sim.newborns.push(c);
   a.offspring += litter;
   b.offspring += litter;

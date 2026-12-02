@@ -127,6 +127,7 @@ export function seedInitialPopulation(sim: Simulation): void {
         sim.ledger.introduced += o.energy + o.ph.structure;
         sim.register(o);
       } else {
+        if (sim.animalCount >= sim.config.maxAnimals) continue;
         const o = createOrganism(sim, f.kind, genome, pt[0], pt[1], { speciesId: sp.id });
         o.energy = o.ph.maxEnergy * (0.55 + 0.3 * sim.rng.next());
         o.age = Math.floor(o.ph.maturityAge * (0.6 + sim.rng.next() * 1.5));

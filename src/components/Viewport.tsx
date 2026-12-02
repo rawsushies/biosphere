@@ -3,7 +3,6 @@ import { SceneRenderer, type PickResult } from '../renderer/SceneRenderer';
 import { useApp, useSim } from './AppContext';
 import { seasonIndex } from '../simulation/environment/world';
 import { OVERLAYS, RAMP_DENSITY, RAMP_MOISTURE, RAMP_NUTRIENTS, RAMP_TEMPERATURE } from '../renderer/palette';
-import { KIND_COLORS } from '../shared/colors';
 import { presetTraits } from '../panels/presets';
 
 const RAMPS: Record<string, number[]> = { temperature: RAMP_TEMPERATURE, moisture: RAMP_MOISTURE, nutrients: RAMP_NUTRIENTS, density: RAMP_DENSITY };
@@ -44,11 +43,13 @@ export function Viewport() {
   // New world → rebuild terrain.
   useEffect(() => {
     const r = renderer.current;
-    if (!r || !sim.world || !sim.config) return;
-    r.setWorld(sim.world, sim.config.maxAnimals);
+    const { world, config } = client.state;
+    if (!r || !world || !config) return;
+    r.setWorld(world, config.maxAnimals);
     if (client.lastEnv) r.setEnv(client.lastEnv, seasonIndex(client.lastEnv.tick));
     if (client.lastFrame) r.setFrame(client.lastFrame.data, client.lastFrame.count, client.lastFrame.density, client.lastFrame.densityCols);
-  }, [sim.worldVersion, sim.world, sim.config, client, renderer]);
+    // Rebuild only when a new world arrives (worldVersion), never on routine stats updates.
+  }, [sim.worldVersion, client, renderer]);
 
   useEffect(() => { renderer.current?.setOverlay(ui.overlay); }, [ui.overlay, renderer, sim.worldVersion]);
   useEffect(() => { renderer.current?.setHighlightSpecies(ui.highlightSpecies); }, [ui.highlightSpecies, renderer, sim.worldVersion]);
@@ -127,7 +128,7 @@ export function Viewport() {
               onClick={() => { const v = [...ui.visible] as [boolean, boolean, boolean]; v[k] = !v[k]; setUi({ visible: v }); }}
               title={`Show/hide ${l.toLowerCase()}`}
             >
-              <i className="dot" style={{ background: KIND_COLORS[k] }} />{l}
+              {l}
             </button>
           ))}
         </div>

@@ -56,7 +56,7 @@ export function TopBar({ onNewWorld, onSaves }: Props) {
 
       <div className="pop-strip" data-testid="pop-strip">
         {['Producers', 'Herbivores', 'Predators'].map((l, k) => (
-          <div key={l} className="pop"><i style={{ background: KIND_COLORS[k] }} /><span>{l}</span><b>{pops[k].toLocaleString()}</b></div>
+          <div key={l} className="pop" title={l}><i style={{ background: KIND_COLORS[k] }} /><span>{l}</span><b>{pops[k].toLocaleString()}</b></div>
         ))}
       </div>
 

@@ -40,12 +40,12 @@ h4 { margin: 14px 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.08
 /* ---------- top bar ---------- */
 .topbar {
   grid-area: top;
-  display: flex; align-items: center; gap: 18px;
+  display: flex; align-items: center; gap: 12px; min-width: 0;
   padding: 0 14px;
   background: linear-gradient(180deg, #141a17, #111613);
   border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; align-items: center; gap: 10px; min-width: 250px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 210px; }
 .brand-mark { font-size: 24px; color: var(--accent); line-height: 1; }
 .brand-name { font-weight: 700; letter-spacing: 0.22em; font-size: 12px; }
 .brand-sub { font-size: 11px; color: var(--text-3); max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -55,16 +55,18 @@ h4 { margin: 14px 0 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.08
 .transport { display: flex; align-items: center; gap: 8px; }
 .speed { display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 2px; }
 .speed .chip { padding: 3px 6px; border: none; font-family: var(--mono); font-size: 11px; }
-.perf { font: 11px var(--mono); color: var(--text-3); min-width: 150px; }
+.perf { font: 11px var(--mono); color: var(--text-3); min-width: 118px; white-space: nowrap; }
 .perf.warn { color: var(--warm); }
-.pop-strip { display: flex; gap: 14px; margin-left: auto; }
+.pop-strip { display: flex; gap: 10px; margin-left: auto; }
 .pop { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
 .pop i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.pop b { font: 600 13px var(--mono); color: var(--text); min-width: 40px; }
+.pop b { font: 600 13px var(--mono); color: var(--text); }
 .actions { display: flex; gap: 6px; }
 
 /* ---------- buttons & chips ---------- */
+
 .btn {
+  white-space: nowrap;
   background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
   border-radius: 6px; padding: 6px 11px; cursor: pointer; transition: background 120ms, border-color 120ms;
 }
@@ -267,6 +269,11 @@ select, .field input {
 .toast.error { border-color: var(--danger); }
 .error-banner { position: fixed; top: 66px; left: 50%; transform: translateX(-50%); background: #2a1612; border: 1px solid var(--danger); padding: 8px 14px; border-radius: 8px; z-index: 40; display: flex; gap: 10px; align-items: center; }
 
+@media (max-width: 1700px) {
+  .brand-sub { display: none; }
+  .brand { min-width: 0; }
+  .pop span { display: none; }
+}
 @media (max-width: 1280px) {
   .app { grid-template-columns: 330px 1fr 310px; }
   .pop-strip { display: none; }
